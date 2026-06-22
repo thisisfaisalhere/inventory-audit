@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory Audit</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Inventory Audit</p>
+          <h1>Count stock against a master file</h1>
+        </div>
+        <button class="ghost-button" type="button" id="resetAudit">Reset</button>
+      </header>
+
+      <section class="setup-panel" aria-labelledby="setupTitle">
+        <div>
+          <h2 id="setupTitle">Master inventory</h2>
+          <p>Upload a CSV or TSV file with item IDs and expected quantities.</p>
+        </div>
+
+        <label class="file-drop" for="masterFile">
+          <span>Choose master file</span>
+          <small id="fileStatus">No file selected</small>
+          <input id="masterFile" type="file" accept=".csv,.tsv,.txt">
+        </label>
+
+        <div class="mapping-grid" id="mappingGrid" hidden>
+          <label>
+            Item ID column
+            <select id="idColumn"></select>
+          </label>
+          <label>
+            Quantity column
+            <select id="quantityColumn"></select>
+          </label>
+          <button class="primary-button" type="button" id="loadMaster">Load master</button>
+        </div>
+      </section>
+
+      <section class="audit-grid">
+        <div class="scan-panel">
+          <div class="section-heading">
+            <div>
+              <h2>Audit input</h2>
+              <p>Type or scan an item ID. Repeating an ID adds 1 to its counted quantity.</p>
+            </div>
+            <span class="status-pill" id="masterStatus">Master not loaded</span>
+          </div>
+
+          <form class="scan-form" id="scanForm">
+            <label for="scanInput">Item ID</label>
+            <div class="scan-row">
+              <input id="scanInput" type="text" autocomplete="off" placeholder="Scan or type item ID" disabled>
+              <button class="primary-button" type="submit" disabled id="addScan">Add</button>
+            </div>
+          </form>
+
+          <div class="manual-adjust">
+            <label for="manualQuantity">Quantity to add</label>
+            <input id="manualQuantity" type="number" min="1" step="1" value="1" disabled>
+          </div>
+
+          <div class="actions">
+            <button class="primary-button" type="button" id="finishAudit" disabled>Finish audit</button>
+            <button class="secondary-button" type="button" id="exportCsv" disabled>Export CSV</button>
+          </div>
+        </div>
+
+        <aside class="summary-panel" aria-label="Audit summary">
+          <div class="summary-card">
+            <span>Master SKUs</span>
+            <strong id="masterCount">0</strong>
+          </div>
+          <div class="summary-card">
+            <span>Counted SKUs</span>
+            <strong id="countedCount">0</strong>
+          </div>
+          <div class="summary-card">
+            <span>Total counted</span>
+            <strong id="totalCounted">0</strong>
+          </div>
+          <div class="summary-card alert">
+            <span>Mismatches</span>
+            <strong id="mismatchCount">0</strong>
+          </div>
+        </aside>
+      </section>
+
+      <section class="results-panel" aria-labelledby="resultsTitle">
+        <div class="section-heading">
+          <div>
+            <h2 id="resultsTitle">Audit details</h2>
+            <p id="resultsHelp">Load a master file, enter counts, then finish the audit.</p>
+          </div>
+          <div class="filter-group" role="group" aria-label="Result filter">
+            <button class="filter-button active" type="button" data-filter="all">All</button>
+            <button class="filter-button" type="button" data-filter="mismatch">Mismatch</button>
+            <button class="filter-button" type="button" data-filter="missing">Missing</button>
+            <button class="filter-button" type="button" data-filter="extra">Extra</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item ID</th>
+                <th>Title</th>
+                <th>Expected</th>
+                <th>Counted</th>
+                <th>Difference</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr>
+                <td colspan="6" class="empty-state">No audit results yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
